@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vmco"
+version = "0.1.0"
+description = "Official SDK for VMCO — LLM token exchange. One API, every model, earn from idle API keys."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [{name = "VMCO", email = "api@vmco.ai"}]
+keywords = [
+    "llm", "ai", "openai", "anthropic", "claude", "gpt", "gemini",
+    "token", "marketplace", "proxy", "api", "gateway", "deepseek",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "httpx>=0.27",
+    "openai>=1.0",
+]
+
+[project.urls]
+Homepage = "https://vmco.ai"
+Documentation = "https://vmco.ai/docs-page"
+Repository = "https://github.com/vmco-ai/vmco-python"
+Issues = "https://github.com/vmco-ai/vmco-python/issues"
+Changelog = "https://github.com/vmco-ai/vmco-python/releases"
