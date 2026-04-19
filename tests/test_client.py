@@ -41,3 +41,27 @@ def test_headers_format():
     h = client._headers()
     assert h["Authorization"] == "Bearer vmco-test-key-123"
     assert h["Content-Type"] == "application/json"
+
+
+def test_version_bumped():
+    """Version should be 0.2.0+ (negative markup + custom_pricing support)."""
+    parts = vmco.__version__.split(".")
+    major, minor = int(parts[0]), int(parts[1])
+    assert (major, minor) >= (0, 2), f"Expected >= 0.2.0, got {vmco.__version__}"
+
+
+def test_add_key_signature():
+    """add_key accepts custom_pricing kwarg (SDK 0.2.0+)."""
+    import inspect
+    sig = inspect.signature(VMCO.add_key)
+    params = sig.parameters
+    assert "custom_pricing" in params
+    assert params["custom_pricing"].default is None
+
+
+def test_register_signature():
+    """register accepts promo_code kwarg (SDK 0.2.0+)."""
+    import inspect
+    sig = inspect.signature(VMCO.register)
+    params = sig.parameters
+    assert "promo_code" in params

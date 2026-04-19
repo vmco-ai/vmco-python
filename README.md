@@ -83,15 +83,37 @@ Streaming, tool calls, JSON mode — all work unchanged.
 ### Earn credits by contributing API keys
 
 ```python
+# Standard: 10% margin above base cost
 client.add_key(
     provider_type="openai",
     api_key="sk-your-openai-key",
-    markup=10,  # 10% markup = you earn 110% of base cost
+    markup=10,
+)
+
+# Discount key: free-tier credits? give consumers 80% off, still earn credits
+client.add_key(
+    provider_type="google",
+    api_key="AIza-your-free-tier-key",
+    markup=-80,   # consumers pay ~25% of base cost
+    models=["gemini-2.5-flash"],
+)
+
+# Self-hosted Llama: set your own per-model pricing
+client.add_key(
+    provider_type="custom",
+    api_key="",
+    base_url="https://my-gpu.example.com/v1",
+    models=["llama-3.1-70b"],
+    custom_pricing={"llama-3.1-70b": {"input": 0.50, "output": 1.50}},
 )
 
 # Track earnings
 print(client.earnings())
 ```
+
+**Markup range:** `-100` to `+100`. Negative = discount, positive = margin, 0 = at cost.
+
+**Providers supported:** `openai`, `anthropic`, `google`, `deepseek`, `openrouter`, `custom`.
 
 ### Sub-keys for team / apps
 
@@ -129,7 +151,9 @@ client.transactions(limit=100)     # transaction history
 
 # Provider keys (earning side)
 client.keys()                      # list your provider keys
-client.add_key(provider_type, api_key, markup=0, **extra)
+client.add_key(provider_type, api_key, markup=0, custom_pricing=None, **extra)
+# markup: -100 to +100 (negative = discount)
+# custom_pricing: {"model-id": {"input": $/1M, "output": $/1M}}
 
 # Payments
 client.buy_credits(amount_usd, method="stripe")   # create payment session
@@ -139,19 +163,21 @@ client.payment_methods()                          # enabled methods
 client.referral()
 
 # Static: register new account
-VMCO.register(name, email=None)
+VMCO.register(name, email=None, promo_code=None)
+# promo_code="PHUNT2026" adds +1000 bonus credits (~$10) on signup
 ```
 
 ## Supported models
 
-28+ models including:
+30+ models across 6 provider types:
 
-- **OpenAI** — gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-3.5-turbo
+- **OpenAI** — gpt-4o, gpt-4o-mini, gpt-4-turbo, gpt-4, gpt-3.5-turbo
+  (reasoning models o1/o3/o4-mini available via explicit opt-in)
 - **Anthropic** — claude-opus-4, claude-sonnet-4, claude-haiku-4-5
-- **Google** — gemini-2.5-flash, gemini-2.5-pro
-- **Meta** — llama-3.3-70b, llama-3.1-405b (via OpenRouter)
-- **DeepSeek** — deepseek-chat, deepseek-reasoner
-- **Mistral**, **Cohere**, and any self-hosted OpenAI-compatible endpoint
+- **Google** — gemini-2.5-pro, gemini-2.5-flash, gemini-3-pro, gemini-3-flash
+- **DeepSeek** — deepseek-chat (V3.2), deepseek-reasoner (R1) — direct API
+- **OpenRouter** — 300+ models as fallback (Llama, Mistral, Qwen, etc.)
+- **Custom** — Ollama, vLLM, LocalAI, any OpenAI-compatible endpoint
 
 Full pricing: [vmco.ai/pricing](https://vmco.ai/pricing)
 

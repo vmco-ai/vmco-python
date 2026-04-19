@@ -73,11 +73,38 @@ class VMCO:
     def keys(self) -> list[dict]:
         return self._api("GET", "/v1/account/keys")["data"]
 
-    def add_key(self, provider_type: str, api_key: str, markup: float = 0, **kwargs) -> dict:
-        return self._api("POST", "/v1/account/keys", json={
-            "provider_type": provider_type, "api_key": api_key,
-            "owner_markup_percent": markup, **kwargs,
-        })
+    def add_key(
+        self,
+        provider_type: str,
+        api_key: str,
+        markup: float = 0,
+        custom_pricing: dict[str, dict[str, float]] | None = None,
+        **kwargs,
+    ) -> dict:
+        """Add a provider key to the marketplace.
+
+        Args:
+            provider_type: One of "openai", "anthropic", "google", "deepseek",
+                "openrouter", "custom".
+            api_key: The upstream provider's API key.
+            markup: Range -100 to +100. Positive = margin above base cost.
+                Negative = discount (useful for free-tier keys, e.g. -80% makes
+                consumers pay ~25% of base cost).
+            custom_pricing: Per-model price override.
+                Format: {"model-id": {"input": $/1M, "output": $/1M}}.
+                Required for `custom` provider models not in the global registry.
+                Optional for native providers if you want to undercut global prices.
+            **kwargs: extra fields (base_url for custom, display_name, models, etc.)
+        """
+        body: dict = {
+            "provider_type": provider_type,
+            "api_key": api_key,
+            "owner_markup_percent": markup,
+            **kwargs,
+        }
+        if custom_pricing is not None:
+            body["custom_pricing"] = custom_pricing
+        return self._api("POST", "/v1/account/keys", json=body)
 
     # --- Referral ---
 
@@ -95,8 +122,24 @@ class VMCO:
     # --- Static ---
 
     @staticmethod
-    def register(name: str, email: str | None = None, base_url: str = "https://vmco.ai") -> dict:
-        """Register a new account. Returns API key."""
-        resp = httpx.post(f"{base_url}/v1/account/register", json={"name": name, "email": email})
+    def register(
+        name: str,
+        email: str | None = None,
+        promo_code: str | None = None,
+        base_url: str = "https://vmco.ai",
+    ) -> dict:
+        """Register a new account. Returns API key.
+
+        Args:
+            name: Account name.
+            email: Optional email (enables magic-link login and onboarding drip).
+            promo_code: Optional promo for bonus credits (e.g. "PHUNT2026" = +$10).
+        """
+        payload: dict = {"name": name}
+        if email:
+            payload["email"] = email
+        if promo_code:
+            payload["promo_code"] = promo_code
+        resp = httpx.post(f"{base_url}/v1/account/register", json=payload)
         resp.raise_for_status()
         return resp.json()
